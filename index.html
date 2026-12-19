@@ -587,6 +587,15 @@
             };
         }
 
+        function calcAverage(arr) {
+            if (!Array.isArray(arr) || arr.length === 0) return 0;
+            const valid = arr
+                .map(v => parseFloat(v))
+                .filter(v => !isNaN(v));
+            if (valid.length === 0) return 0;
+            return valid.reduce((sum, v) => sum + v, 0) / valid.length;
+        }
+
         function calcFinalGrade(cls, studentId) {
             const g = ensureStudentGrades(cls, studentId);
             const avgP = calcAverage(g.pengetahuan);
@@ -1475,6 +1484,79 @@
 
                 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
                     <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[780px]">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                                    <th class="p-3.5 w-12 text-center">No</th>
+                                    <th class="p-3.5 min-w-[200px]">Nama Siswa</th>
+                                    <th class="p-3.5 text-center">Rata² P</th>
+                                    <th class="p-3.5 text-center">Rata² K</th>
+                                    <th class="p-3.5 text-center">P & K (${wPK}%)</th>
+                                    <th class="p-3.5 text-center">Absensi (${wA}%)</th>
+                                    <th class="p-3.5 text-center">Tambahan (${wT}%)</th>
+                                    <th class="p-3.5 text-center bg-brand-50/50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-300">Nilai Akhir</th>
+                                    <th class="p-3.5 text-center">Predikat</th>
+                                    <th class="p-3.5 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                                ${students.map((st, idx) => {
+                                    const { avgP, avgK, avgPK, absensiScore, avgT, final } = calcFinalGrade(cls, st.id);
+                                    const pred = getPredicate(final);
+                                    const tuntas = final >= s.kkm;
+                                    return `
+                                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                                        <td class="p-3 text-center font-semibold text-slate-400">${idx + 1}</td>
+                                        <td class="p-3 font-bold">${st.name}</td>
+                                        <td class="p-3 text-center font-semibold">${avgP.toFixed(1)}</td>
+                                        <td class="p-3 text-center font-semibold">${avgK.toFixed(1)}</td>
+                                        <td class="p-3 text-center font-bold text-indigo-600 dark:text-indigo-400">${avgPK.toFixed(1)}</td>
+                                        <td class="p-3 text-center font-semibold">${absensiScore}%</td>
+                                        <td class="p-3 text-center font-semibold">${avgT.toFixed(1)}</td>
+                                        <td class="p-3 text-center font-extrabold bg-brand-50/30 dark:bg-brand-900/10 ${tuntas ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${final.toFixed(1)}</td>
+                                        <td class="p-3 text-center">
+                                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${pred.color}">${pred.label}</span>
+                                        </td>
+                                        <td class="p-3 text-center">
+                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${tuntas ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'}">
+                                                ${tuntas ? 'TUNTAS' : 'REMEDIAL'}
+                                            </span>
+                                        </td>
+                                    </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           7. VIEW: MANAJEMEN DATA SISWA
+        ===================================================================== */
+        function renderStudentsView() {
+            const cls = getActiveClass();
+            const students = getFilteredStudents(cls);
+
+            document.getElementById('main-content').innerHTML = `
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-sm">Data Siswa — Kelas ${cls.name} (${cls.subject || appState.settings.subjectName})</h3>
+                        <p class="text-xs text-slate-500">Total ${cls.students.length} siswa terdaftar. Tambah, edit, hapus, atau import dari Excel/CSV.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 flex items-center gap-1.5 cursor-pointer transition-all active:scale-95">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Import Excel/CSV
+                            <input type="file" accept=".xlsx,.xls,.csv" onchange="importStudentsFile(event)" class="hidden">
+                        </label>
+                        <button onclick="openAddStudentModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md shadow-brand-600/20 flex items-center gap-1.5 transition-all active:scale-95">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Siswa
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
@@ -1845,21 +1927,6 @@
             renderActiveView();
             closeModal();
             showToast(`Bobot khusus untuk Kelas ${cls ? cls.name : ''} berhasil disimpan!`, 'success');
-        }
-
-        function saveSettings(e) {
-            e.preventDefault();
-            appState.settings.teacherName = document.getElementById('set-teacher').value.trim();
-            appState.settings.subjectName = document.getElementById('set-subject').value.trim();
-            appState.settings.kkm = Number(document.getElementById('set-kkm').value) || 75;
-            appState.settings.weightPK = Number(document.getElementById('set-wpk').value) || 0;
-            appState.settings.weightAbsensi = Number(document.getElementById('set-wa').value) || 0;
-            appState.settings.weightTambahan = Number(document.getElementById('set-wt').value) || 0;
-            saveState('Pengaturan disimpan');
-            updateTeacherDisplay();
-            renderActiveView();
-            closeModal();
-            showToast('Profil guru & pengaturan berhasil diperbarui!', 'success');
         }
 
         function openAddClassModal() {
