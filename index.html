@@ -425,12 +425,24 @@
         }
 
         // Generator SVG Karakter Pelajar SMP Dewasa Berkostum Blazer Almamater & Bergerak
+        // Semua karakter perempuan, kecuali kelas 7C (laki-laki)
         function renderCharacterSVG(clsName, sizeClass = 'w-12 h-12') {
             const c = getClassCharacter(clsName);
             const moveClass = c.move || 'mascot-move-1';
+            const isMale = clsName === '7C';
+            const hairMarkup = isMale
+                ? `<!-- Rambut Pendek Laki-laki (Khusus 7C) -->
+                   <path d="M32 39 C30 22, 42 16, 54 18 C64 20, 69 27, 68 39 C64 29, 55 26, 44 28 C38 29, 34 33, 32 39 Z" fill="${c.hair}" />`
+                : `<!-- Rambut Panjang / Sebahu Perempuan -->
+                   <path d="M27 64 C24 44, 27 20, 50 16 C73 20, 76 44, 73 64 C69 68, 65 65, 65 56 C65 44, 64 34, 58 29 C50 24, 38 27, 34 36 C32 42, 33 50, 34 58 C34 65, 31 68, 27 64 Z" fill="${c.hair}" />
+                   <path d="M32 36 C34 25, 44 20, 54 22 C63 23, 67 29, 68 36 C63 29, 55 26, 44 28 C38 29, 35 32, 32 36 Z" fill="${c.hair}" />
+                   <!-- Pita Rambut Kecil -->
+                   <circle cx="66" cy="28" r="3.2" fill="${c.accent}" />`;
+
             return `
             <svg viewBox="0 0 100 100" class="${sizeClass} ${moveClass} drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="50" cy="50" r="46" fill="rgba(255,255,255,0.22)" />
+                ${!isMale ? `<path d="M27 64 C24 44, 27 20, 50 16 C73 20, 76 44, 73 64 Z" fill="${c.hair}" />` : ''}
                 <!-- Bahu & Kostum Blazer Almamater -->
                 <path d="M22 92 C22 68, 34 62, 50 62 C66 62, 78 68, 78 92 Z" fill="${c.suit}" />
                 <!-- Kemeja Dalam Putih & Dasi -->
@@ -448,11 +460,13 @@
                 <rect x="44" y="54" width="12" height="10" rx="4" fill="${c.skin}" />
                 <!-- Kepala Remaja SMP -->
                 <ellipse cx="50" cy="40" rx="17" ry="19" fill="${c.skin}" />
-                <!-- Rambut Modern -->
-                <path d="M32 39 C30 22, 42 16, 54 18 C64 20, 69 27, 68 39 C64 29, 55 26, 44 28 C38 29, 34 33, 32 39 Z" fill="${c.hair}" />
-                <!-- Kacamata/Detail Mata Dewasa -->
+                ${hairMarkup}
+                <!-- Detail Mata & Pipi -->
                 <circle cx="43" cy="41" r="2.4" fill="#1e293b" />
                 <circle cx="57" cy="41" r="2.4" fill="#1e293b" />
+                ${!isMale ? `
+                <circle cx="38" cy="45" r="2.5" fill="rgba(244, 114, 182, 0.35)" />
+                <circle cx="62" cy="45" r="2.5" fill="rgba(244, 114, 182, 0.35)" />` : ''}
                 <!-- Senyum Percaya Diri -->
                 <path d="M44 49 Q50 54 56 49" stroke="#9a3412" stroke-width="2" stroke-linecap="round" fill="none" />
                 <!-- Badge Kelas di Dada -->
